@@ -1,0 +1,160 @@
+https://app.roboflow.com/computervisionfish/fish_annotation-a7g3y/3
+
+
+https://www.bing.com/videos/riverview/relatedvideo?q=roboflow+yolov8&&mid=869CA6CDFA417861754F869CA6CDFA417861754F&FORM=VCGVRP
+
+https://blog.roboflow.com/train-yolov9-model/
+
+https://docs.google.com/spreadsheets/d/1O9xY3doJdHRnbF5Dm_LVlsDzkclkZbIrj_nK1A7zcto/edit?gid=0#gid=0
+
+
+Project link
+https://github.com/THU-MIG/yoloe
+
+
+dataset link- https://www.kaggle.com/datasets/skylord/annotated-fish-dataset/code
+
+
+Annotation- Roboflow
+https://app.roboflow.com/computervisionfish
+
+
+token = 303b6f10-0a22-4f81-b679-d6f1366daab5
+
+
+!pip install roboflow
+
+from roboflow import Roboflow
+rf = Roboflow(api_key="O14MJFRqqaTh3OyetpGS")
+project = rf.workspace("computervisionfish").project("fish_annotation-a7g3y")
+version = project.version(2)
+dataset = version.download("yolov9")
+
+model url fish_annotation-a7g3y/2
+
+fish_annotation-a7g3y/2
+project-id - fish_annotation-a7g3y
+
+RAW URL
+https://app.roboflow.com/ds/MjwqV0UWMd?key=tbdE81Cgsm
+
+token -303b6f10-0a22-4f81-b679-d6f1366daab5
+rf = Roboflow(api_key="O14MJFRqqaTh3OyetpGS")
+
+workspace- ComputerVisionFish
+api-key = "O14MJFRqqaTh3OyetpGS"
+
+wand - wandb.ai/tejashree-ak87
+Organization URL - wandb.ai/tejashree-ak87-student
+
+wandb api key -5cc4f7e3a07b52e959c0c53f3edd3b133e796d82
+5cc4f7e3a07b52e959c0c53f3edd3b133e796d82
+
+!pip install roboflow
+
+from roboflow import Roboflow
+rf = Roboflow(api_key="O14MJFRqqaTh3OyetpGS")
+project = rf.workspace("computervisionfish").project("fish_annotation-a7g3y")
+version = project.version(1)
+dataset = version.download("yolov9")
+
+RAW URL
+https://app.roboflow.com/ds/Qx7T5pIbrJ?key=vZgJ6wWAtJ
+
+
+
+
+from inference import get_model
+model = get_model(model_id="fish_annotation-a7g3y/2", api_key="O14MJFRqqaTh3OyetpGS")
+
+image = cv2.imread(image_path)
+result = model.infer(image, confidence=0.1)[0]
+detections = sv.Detections.from_inference(result)
+
+annotated_image = box_annotator.annotate(...)
+annotated_image = label_annotator.annotate(...)
+
+
+import cv2, supervision as sv
+
+cap = cv2.VideoCapture("Fish.mp4")
+object_count = 0
+
+while True:
+    ret, frame = cap.read()
+    if not ret:
+        break
+
+    results = model.infer(frame, confidence=0.1)[0]
+    detections = sv.Detections.from_inference(results)
+
+    count = len(detections)
+    object_count += count
+
+    annotated_frame = box_annotator.annotate(scene=frame, detections=detections)
+    cv2.imshow("Detections", annotated_frame)
+
+
+import cv2
+import supervision as sv
+
+# Path to your video
+video_path = "Fish.mp4"
+
+# Initialize video capture
+cap = cv2.VideoCapture(video_path)
+
+# Verify if video opened successfully
+if not cap.isOpened():
+    print("❌ Error: Could not open video file.")
+else:
+    print("✅ Video opened successfully!")
+
+# Prepare annotation utilities
+box_annotator = sv.BoxAnnotator()
+label_annotator = sv.LabelAnnotator()
+
+frame_count = 0
+total_objects = 0
+
+# Loop through all frames
+while True:
+    ret, frame = cap.read()
+    if not ret:
+        break  # End of video
+    
+    frame_count += 1
+
+    # Run inference on the frame
+    results = model.infer(frame, confidence=0.25)[0]  # You can tune confidence threshold
+    detections = sv.Detections.from_inference(results)
+
+    # Count detections in this frame
+    num_objects = len(detections)
+    total_objects += num_objects
+
+    # Optional: draw detections on frame
+    annotated_frame = box_annotator.annotate(scene=frame.copy(), detections=detections)
+    annotated_frame = label_annotator.annotate(scene=annotated_frame, detections=detections)
+
+    # Optional: display video
+    cv2.imshow("Fish Detections", annotated_frame)
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+# Release resources
+cap.release()
+cv2.destroyAllWindows()
+
+print(f"✅ Processed {frame_count} frames")
+print(f"🎯 Total objects detected (sum over all frames): {total_objects}")
+
+
+
+out = cv2.VideoWriter("Fish_annotated.mp4", cv2.VideoWriter_fourcc(*"mp4v"), 30, 
+                      (int(cap.get(3)), int(cap.get(4))))
+...
+out.write(annotated_frame)
+...
+out.release()
+
